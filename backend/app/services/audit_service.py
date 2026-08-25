@@ -24,6 +24,14 @@ class AuditService:
         db.add(event)
         db.commit()
         db.refresh(event)
+        
+        # Fire non-blocking notification check
+        try:
+            from .notification_service import NotificationService
+            NotificationService.check_and_create_notification(db, event)
+        except Exception:
+            pass
+            
         return event
 
     @staticmethod

@@ -6,11 +6,14 @@ import IncidentsPage from './pages/IncidentsPage';
 import SettingsPage from './pages/SettingsPage';
 import AuditLogsPage from './pages/AuditLogsPage';
 import RecoveryHistoryPage from './pages/RecoveryHistory';
+import NotificationsPage from './pages/NotificationsPage';
+import { NotificationService } from './services/api';
 
 
 function App() {
   const [backendStatus, setBackendStatus] = useState('Connecting...');
   const [currentView, setCurrentView] = useState('dashboard');
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     fetch('/api/health')
@@ -31,6 +34,24 @@ function App() {
       });
   }, []);
 
+  useEffect(() => {
+    // Poll for unread count every 5 seconds
+    const fetchUnreadCount = async () => {
+      try {
+        if (backendStatus === 'Backend Connected') {
+            const data = await NotificationService.getUnreadCount();
+            setUnreadCount(data.count);
+        }
+      } catch (err) {
+        console.error("Failed to fetch unread count:", err);
+      }
+    };
+    
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 5000);
+    return () => clearInterval(interval);
+  }, [backendStatus]);
+
   const handleNav = (view, e) => {
     e.preventDefault();
     setCurrentView(view);
@@ -46,6 +67,12 @@ function App() {
           <li><a href="#incidents" className={currentView === 'incidents' ? 'active' : ''} onClick={(e) => handleNav('incidents', e)}>Incidents</a></li>
           <li><a href="#recovery-history" className={currentView === 'recovery-history' ? 'active' : ''} onClick={(e) => handleNav('recovery-history', e)}>Recovery History</a></li>
           <li><a href="#audit-logs" className={currentView === 'audit-logs' ? 'active' : ''} onClick={(e) => handleNav('audit-logs', e)}>Audit Logs</a></li>
+          <li>
+            <a href="#notifications" className={currentView === 'notifications' ? 'active' : ''} onClick={(e) => handleNav('notifications', e)}>
+              Notifications
+              {unreadCount > 0 && <span style={{ marginLeft: '8px', backgroundColor: 'red', color: 'white', borderRadius: '12px', padding: '2px 8px', fontSize: '0.8rem' }}>{unreadCount}</span>}
+            </a>
+          </li>
           <li><a href="#settings" className={currentView === 'settings' ? 'active' : ''} onClick={(e) => handleNav('settings', e)}>Settings</a></li>
         </ul>
       </nav>
@@ -68,6 +95,7 @@ function App() {
           {currentView === 'incidents' && <IncidentsPage />}
           {currentView === 'recovery-history' && <RecoveryHistoryPage />}
           {currentView === 'audit-logs' && <AuditLogsPage />}
+          {currentView === 'notifications' && <NotificationsPage />}
           {currentView === 'settings' && <SettingsPage />}
         </section>
       </main>
@@ -76,4 +104,3 @@ function App() {
 }
 
 export default App;
-

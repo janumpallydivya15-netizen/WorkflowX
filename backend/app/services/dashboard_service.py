@@ -22,9 +22,14 @@ def get_dashboard_summary(db: Session):
     escalated_incidents = db.query(Incident).filter(Incident.status == 'ESCALATED').count()
     closed_incidents = db.query(Incident).filter(Incident.status == 'CLOSED').count()
     
-    # Incident Failure Types
-    failure_types = db.query(Incident.error_code, func.count(Incident.id)).group_by(Incident.error_code).all()
-    failure_type_breakdown = {code: count for code, count in failure_types}
+    # Incident Failure Types (proper classification)
+    from .incident_service import IncidentService
+    all_incidents_for_type = db.query(Incident).all()
+    failure_type_breakdown = {}
+    for inc in all_incidents_for_type:
+        ft = IncidentService._classify_failure(inc.error_code)
+        failure_type_breakdown[ft] = failure_type_breakdown.get(ft, 0) + 1
+        
     most_common_failure = "N/A"
     if failure_type_breakdown:
         most_common_failure = max(failure_type_breakdown.items(), key=lambda x: x[1])[0]

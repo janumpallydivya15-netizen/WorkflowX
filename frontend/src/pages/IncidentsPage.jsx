@@ -41,7 +41,7 @@ function IncidentsPage() {
     }, [view, currentIncident?.status]);
 
 
-    const loadIncidents = async () => {
+    const loadIncidents = async (showLoading = true) => {
         if (showLoading) setLoading(true);
         setError(null);
         try {
@@ -119,6 +119,13 @@ function IncidentsPage() {
                 setAttempts(atts);
             } catch (err) {
                 setAttempts([]);
+            }
+
+            try {
+                const tl = await IncidentTimelineService.getTimeline(id);
+                setTimeline(tl.reverse());
+            } catch (err) {
+                setTimeline([]);
             }
 
             setView('detail');

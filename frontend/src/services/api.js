@@ -91,3 +91,11 @@ export const SettingsService = {
     update: (data) => fetchApi('/settings', { method: 'PUT', body: JSON.stringify(data) }),
     reset: () => fetchApi('/settings/reset', { method: 'POST' })
 };
+
+export const NotificationService = {
+    getAll: (unreadOnly = false) => fetchApi(`/notifications?unread_only=${unreadOnly}`),
+    getUnreadCount: () => fetchApi('/notifications/unread-count'),
+    markAsRead: (id) => fetchApi(`/notifications/${id}/read`, { method: 'POST' }),
+    markAllAsRead: () => fetchApi('/notifications/read-all', { method: 'POST' })
+};
+

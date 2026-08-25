@@ -3,25 +3,17 @@ import re
 with open('frontend/src/services/api.js', 'r') as f:
     content = f.read()
 
-old_block = """export const RecoveryService = {
-    getPlan: (incidentId) => fetchApi(`/recovery/plan/${incidentId}`),
-    analyzePlan: (incidentId) => fetchApi(`/recovery/plan/${incidentId}`, { method: 'POST' }),
-    executePlan: (planId) => fetchApi(`/recovery/execute/${planId}`, { method: 'POST' }),
-    getAttempts: (incidentId) => fetchApi(`/recovery/attempts/${incidentId}`),
-};"""
+new_service = """export const NotificationService = {
+    getAll: (unreadOnly = false) => fetchApi(`/notifications?unread_only=${unreadOnly}`),
+    getUnreadCount: () => fetchApi('/notifications/unread-count'),
+    markAsRead: (id) => fetchApi(`/notifications/${id}/read`, { method: 'POST' }),
+    markAllAsRead: () => fetchApi('/notifications/read-all', { method: 'POST' })
+};
 
-new_block = """export const RecoveryService = {
-    getPlan: (incidentId) => fetchApi(`/recovery/plan/${incidentId}`),
-    analyzePlan: (incidentId) => fetchApi(`/recovery/plan/${incidentId}`, { method: 'POST' }),
-    executePlan: (planId) => fetchApi(`/recovery/execute/${planId}`, { method: 'POST' }),
-    getAttempts: (incidentId) => fetchApi(`/recovery/attempts/${incidentId}`),
-    getHistory: () => fetchApi(`/recovery/history`),
-};"""
+"""
 
-if old_block in content:
-    content = content.replace(old_block, new_block)
+if "export const NotificationService" not in content:
+    content += "\n" + new_service
     with open('frontend/src/services/api.js', 'w') as f:
         f.write(content)
-    print("Successfully patched api.js")
-else:
-    print("Failed to patch api.js")
+    print("Added NotificationService")

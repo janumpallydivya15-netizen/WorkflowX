@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
-from .routers import workflows, executions, incidents, recovery, database, dashboard, audit
+from .routers import workflows, executions, incidents, recovery, database, dashboard, notifications, audit
 from .routers import settings as settings_router
 from .utils.error_handlers import APIException, api_exception_handler, global_exception_handler
 from .utils.logger import get_logger
@@ -28,6 +28,7 @@ app.include_router(incidents.router, prefix="/api/incidents", tags=["incidents"]
 app.include_router(recovery.router, prefix="/api/recovery", tags=["recovery"])
 app.include_router(database.router, prefix="/api/database", tags=["database"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["dashboard"])
+app.include_router(notifications.router, prefix="/api/notifications", tags=["notifications"])
 app.include_router(audit.router, prefix="/api/audit", tags=["audit"])
 app.include_router(settings_router.router, prefix="/api/settings", tags=["settings"])
 

@@ -3,18 +3,15 @@ import re
 with open('backend/app/main.py', 'r') as f:
     content = f.read()
 
-if "from .routers import" in content:
-    content = content.replace(
-        "from .routers import workflows, executions, incidents, recovery, database",
-        "from .routers import workflows, executions, incidents, recovery, database, dashboard"
-    )
+import_str = "from .routers import workflows, executions, incidents, recovery, database, dashboard"
+new_import_str = "from .routers import workflows, executions, incidents, recovery, database, dashboard, notifications"
 
-if 'app.include_router(database.router, prefix="/api/database", tags=["database"])' in content:
-    content = content.replace(
-        'app.include_router(database.router, prefix="/api/database", tags=["database"])',
-        'app.include_router(database.router, prefix="/api/database", tags=["database"])\napp.include_router(dashboard.router, prefix="/api/dashboard", tags=["dashboard"])'
-    )
+router_str = 'app.include_router(dashboard.router, prefix="/api/dashboard", tags=["dashboard"])'
+new_router_str = router_str + '\napp.include_router(notifications.router, prefix="/api/notifications", tags=["notifications"])'
+
+content = content.replace(import_str, new_import_str)
+content = content.replace(router_str, new_router_str)
 
 with open('backend/app/main.py', 'w') as f:
     f.write(content)
-print("Successfully patched main.py")
+print("Updated main.py")

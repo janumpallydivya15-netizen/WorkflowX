@@ -138,3 +138,4 @@ class RecoveryPlan(Base):
 from .audit import AuditEvent
 
 from .settings import SystemSettings
+from .notification import Notification
